@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Infinite World ERP: prova visual no computador, tablet e celular</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+@font-face { font-family: "Inter"; src: url("fontes/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-family-sans); font-size: var(--font-size-md); line-height: var(--line-height-normal); }
+main { max-width: 1240px; margin: 0 auto; padding: var(--space-8) var(--space-6) var(--space-16); }
+h1 { margin: 0; font-size: var(--font-size-2xl); line-height: var(--line-height-snug); letter-spacing: var(--letter-spacing-snug); }
+.sub { margin: var(--space-1) 0 var(--space-4); color: var(--color-text-muted); }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+nav a, nav button { display: inline-flex; align-items: center; min-height: var(--size-target-min); padding: 0 var(--space-4); border: var(--border-width-hairline) solid var(--color-border-strong); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+nav a:hover, nav button:hover { background: var(--color-surface-raised); }
+nav .principal { border-color: transparent; background: var(--color-primary); color: var(--color-on-primary); }
+nav .principal:hover { background: var(--color-primary-hover); }
+a { color: var(--color-primary-text); }
+:focus-visible { outline: var(--border-width-strong) solid var(--color-focus); outline-offset: 2px; }
+section { margin-top: var(--space-12); scroll-margin-top: var(--space-6); }
+h2 { margin: 0 0 var(--space-3); font-size: var(--font-size-lg); }
+.linha { display: flex; gap: var(--space-8); align-items: flex-start; margin-top: var(--space-12); }
+.linha section { margin-top: 0; }
+.aparelho { box-sizing: content-box; position: relative; overflow: hidden; border: 10px solid var(--color-band); background: var(--color-surface); box-shadow: var(--shadow-raised); }
+.pc { border-radius: var(--radius-lg); }
+.tablet { border-radius: 24px; }
+.cel { border-radius: 36px; }
+.aparelho iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+.nota { margin-top: var(--space-12); color: var(--color-text-muted); font-size: var(--font-size-sm); }
+@media (max-width: 700px) { main { padding: var(--space-6) var(--space-4) var(--space-12); } .linha { flex-direction: column; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Infinite World ERP</h1>
+  <p class="sub">Prova visual do sistema no computador, no tablet e no celular. Dados fictícios. Dá para clicar no menu, nos setores e na barra de baixo.</p>
+  <nav aria-label="Atalhos">
+    <a class="principal" href="sistema/">Abrir o sistema em tela cheia</a>
+    <a href="#computador">Computador</a>
+    <a href="#tablet">Tablet</a>
+    <a href="#celular">Celular</a>
+    <button type="button" id="repetir">Ver a animação de novo</button>
+  </nav>
+
+  <section id="computador" aria-labelledby="h-pc">
+    <h2 id="h-pc">Computador</h2>
+    <div class="aparelho pc" data-w="1440" data-h="900"><iframe src="sistema/" width="1440" height="900" title="Sistema no computador"></iframe></div>
+  </section>
+
+  <div class="linha">
+    <section id="tablet" aria-labelledby="h-tab">
+      <h2 id="h-tab">Tablet</h2>
+      <div class="aparelho tablet" data-w="768" data-h="1024"><iframe src="sistema/" width="768" height="1024" title="Sistema no tablet"></iframe></div>
+    </section>
+    <section id="celular" aria-labelledby="h-cel">
+      <h2 id="h-cel">Celular</h2>
+      <div class="aparelho cel" data-w="390" data-h="844"><iframe src="sistema/" width="390" height="844" title="Sistema no celular"></iframe></div>
+    </section>
+  </div>
+
+  <p class="nota">Ícones: Lucide (licença ISC). Fonte: Inter (licença SIL OFL 1.1). Textos das licenças na pasta <a href="LICENCAS/">LICENCAS</a>.</p>
+</main>
+<script>
+(function () {
+  var main = document.querySelector('main'), linha = document.querySelector('.linha');
+  function encaixa(el, s) {
+    var w = +el.dataset.w, h = +el.dataset.h;
+    el.style.width = Math.floor(w * s) + 'px';
+    el.style.height = Math.floor(h * s) + 'px';
+    el.querySelector('iframe').style.transform = 'scale(' + s + ')';
+  }
+  function ajusta() {
+    var cs = getComputedStyle(main), livre = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var borda = 20, vao = parseFloat(getComputedStyle(linha).columnGap) || 0;
+    encaixa(document.querySelector('.pc'), Math.min(1, (livre - borda) / 1440));
+    // tablet e celular lado a lado na mesma escala; na tela estreita, um embaixo do outro
+    var junto = getComputedStyle(linha).flexDirection === 'row';
+    var sJunto = Math.min(1, (livre - 2 * borda - vao) / (768 + 390));
+    encaixa(document.querySelector('.tablet'), junto ? sJunto : Math.min(1, (livre - borda) / 768));
+    encaixa(document.querySelector('.cel'), junto ? sJunto : Math.min(1, (livre - borda) / 390));
+  }
+  ajusta();
+  addEventListener('resize', ajusta);
+  document.getElementById('repetir').addEventListener('click', function () {
+    document.querySelectorAll('iframe').forEach(function (f) { f.contentWindow.location.reload(); });
+  });
+})();
+</script>
+</body>
+</html>

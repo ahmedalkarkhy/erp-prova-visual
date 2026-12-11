@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Início, Infinite World ERP (prova visual, dados fictícios)</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+@font-face { font-family: "Inter"; src: url("../fontes/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+:root { --rail: 64px; --menu: 272px; --painel: 304px; --topo: var(--size-topbar); }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-family-sans); font-size: var(--font-size-md); line-height: var(--line-height-normal); font-feature-settings: "cv11"; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+h1, h2 { text-wrap: balance; }
+ol, ul { list-style: none; }
+a { color: var(--color-primary-text); text-underline-offset: 3px; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+:focus-visible { outline: var(--border-width-strong) solid var(--color-focus); outline-offset: 2px; }
+.rail :focus-visible { outline-color: var(--color-on-band); outline-offset: -2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.skip { position: absolute; left: var(--space-3); top: -64px; z-index: var(--z-skip); background: var(--color-text); color: var(--color-surface); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); text-decoration: none; }
+.skip:focus { top: var(--space-3); }
+
+.tile { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: var(--radius-md); background: var(--color-surface-raised); color: var(--color-text-muted); transition: background-color var(--duration-base) var(--easing-standard), transform var(--duration-base) var(--easing-standard); }
+.tile .icon { width: 18px; height: 18px; }
+.tile { background: transparent; }
+.item[aria-current="page"] .tile, .item[aria-expanded="true"] .tile { color: inherit; }
+.rotulo { padding: var(--space-4) var(--space-3) var(--space-2); font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-muted); }
+.cont { min-width: 24px; height: 20px; padding: 0 var(--space-2); display: inline-grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text); font-size: var(--font-size-xs); font-weight: 600; font-variant-numeric: tabular-nums; animation: surge 240ms var(--easing-enter) 600ms both; }
+.ic-btn { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: var(--radius-md); color: var(--color-text-muted); transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard); }
+.ic-btn:hover { background: var(--color-surface-raised); color: var(--color-text); }
+.sit { display: inline-flex; align-items: center; gap: var(--space-1); height: 24px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-ok-subtle); color: var(--color-ok-text); font-size: var(--font-size-xs); font-weight: 600; white-space: nowrap; }
+.sit .icon { width: 14px; height: 14px; stroke-width: 2; }
+.s-risco { background: var(--color-danger-subtle); color: var(--color-danger-text); }
+.s-aten { background: var(--color-warning-subtle); color: var(--color-warning-text); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4); border: var(--border-width-hairline) solid transparent; border-radius: var(--radius-pill); font-size: var(--font-size-md); font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color var(--duration-fast) var(--easing-standard), border-color var(--duration-fast) var(--easing-standard), transform var(--duration-fast) var(--easing-standard); }
+.btn .icon { width: 18px; height: 18px; }
+.btn:active { transform: scale(.98); }
+.btn-main { background: var(--color-primary); color: var(--color-on-primary); }
+.btn-main:hover { background: var(--color-primary-hover); }
+.btn-main:active { background: var(--color-primary-pressed); }
+.btn-line { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border-strong); }
+.btn-line:hover { background: var(--color-surface-raised); border-color: var(--color-text-muted); }
+
+@keyframes subir { from { opacity: 0; transform: translateY(8px); } }
+@keyframes descer { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes entra-lado { from { opacity: 0; transform: translateX(-8px); } }
+@keyframes entra-lado-2 { from { opacity: 0; transform: translateX(-8px); } }
+@keyframes surge { from { opacity: 0; transform: scale(.6); } }
+@keyframes clarear { from { opacity: 0; } }
+@keyframes encher { from { transform: scaleX(0); } }
+@keyframes tracar { from { transform: scaleY(0); } }
+@keyframes pulso { from { transform: scale(1); opacity: .6; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes aviso-sobe { from { opacity: 0; transform: translate(-50%, 12px); } }
+.anima { animation: subir 420ms var(--easing-enter) both; animation-delay: calc(var(--i, 0) * 50ms + 80ms); }
+
+.rail { position: fixed; inset: 0 auto 0 0; width: var(--rail); z-index: 32; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2) 0; background: var(--color-band); }
+.rail-item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); width: 56px; min-height: 56px; border-radius: var(--radius-md); color: var(--color-on-band-muted); font-size: var(--font-size-2xs); font-weight: 500; line-height: 1.2; text-decoration: none; transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard); animation: clarear 320ms var(--easing-enter) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.rail-item:hover { background: var(--color-band-hover); color: var(--color-on-band); }
+.rail-item[aria-current="page"] { background: var(--color-band-active); color: var(--color-on-band); font-weight: 600; }
+.rail-item[aria-current="page"]::before { content: ""; position: absolute; left: -4px; top: var(--space-4); bottom: var(--space-4); width: var(--border-width-accent); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; background: var(--color-band-accent); }
+.abas { display: none; }
+
+.menu { position: fixed; top: 0; bottom: 0; left: var(--rail); width: var(--menu); z-index: 30; display: flex; flex-direction: column; background: var(--color-surface); border-right: var(--border-width-hairline) solid var(--color-border); }
+.menu-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex: none; height: var(--topo); padding: 0 var(--space-4); border-bottom: var(--border-width-hairline) solid var(--color-border); }
+.menu-head .fechar-gaveta { display: none; }
+.logo { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; color: var(--color-text); text-decoration: none; }
+.logo-mark { width: 40px; height: 20px; color: var(--color-text); }
+.logo-word { display: flex; flex-direction: column; line-height: 1; }
+.logo-word b { font-size: var(--font-size-sm); font-weight: 800; letter-spacing: 0.16em; }
+.logo-word span { margin-top: var(--space-1); color: var(--color-text-muted); font-size: 10px; font-weight: 600; letter-spacing: 0.32em; }
+.menu-nav { flex: 1; overflow-y: auto; padding: var(--space-3); }
+.menu-baixo { padding: var(--space-2) var(--space-3) var(--space-3); border-top: var(--border-width-hairline) solid var(--color-border); }
+.menu-nav li, .menu-baixo li { animation: entra-lado 320ms var(--easing-enter) both; animation-delay: calc(var(--i, 0) * 30ms + 60ms); }
+body.menu-aberto .menu-nav li, body.menu-aberto .menu-baixo li { animation-name: entra-lado-2; }
+.menu li + li { margin-top: 2px; }
+.item { position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 40px; padding: 0 var(--space-2) 0 var(--space-3); border-radius: var(--radius-md); color: var(--color-text); font-size: var(--font-size-md); font-weight: 500; line-height: 1.25; text-decoration: none; transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard); }
+.item { min-height: 44px; padding-left: var(--space-2); }
+.item .tile { width: 28px; height: 28px; border-radius: var(--radius-sm); }
+.item .tile .icon { width: 16px; height: 16px; }
+.item:hover .tile, .mod:hover .tile { transform: scale(1.08); }
+.item .vai { width: 16px; height: 16px; transition: transform var(--duration-base) var(--easing-standard), color var(--duration-fast) var(--easing-standard); }
+.item-nome { flex: 1; min-width: 0; }
+.item::before { content: ""; position: absolute; left: 0; top: var(--space-2); bottom: var(--space-2); width: var(--border-width-accent); border-radius: var(--radius-xs); background: var(--color-primary); transform: scaleY(0); transition: transform var(--duration-base) var(--easing-standard); }
+.item:hover { background: var(--color-surface-raised); }
+.item:hover .vai { transform: translateX(2px); }
+.item[aria-current="page"] { background: var(--color-primary-subtle); color: var(--color-primary-text); font-weight: 600; }
+.item[aria-current="page"]::before { transform: none; }
+.item[aria-expanded="true"] { background: var(--color-surface-raised); font-weight: 600; }
+.item[aria-expanded="true"] .vai { color: var(--color-primary-text); transform: translateX(2px); }
+.item[aria-expanded="true"] .cont { background: var(--color-surface); }
+
+.painel { position: fixed; top: 0; bottom: 0; left: calc(var(--rail) + var(--menu)); width: var(--painel); z-index: 31; overflow-y: auto; background: var(--color-surface); border-right: var(--border-width-hairline) solid var(--color-border); animation: entra-lado var(--duration-base) var(--easing-enter) both; }
+.painel[hidden] { display: none; }
+.painel .voltar { display: none; }
+.painel-topo { display: flex; align-items: center; gap: var(--space-3); min-height: var(--topo); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-bottom: var(--border-width-hairline) solid var(--color-border); }
+.painel-titulo { flex: 1; min-width: 0; font-size: var(--font-size-lg); font-weight: 600; line-height: var(--line-height-snug); }
+.painel .rotulo { padding-left: var(--space-6); }
+.painel ul { padding: 0 var(--space-3) var(--space-4); }
+.painel li { animation: entra-lado 260ms var(--easing-enter) both; animation-delay: calc(var(--i, 0) * 30ms + 60ms); }
+.painel li + li { margin-top: 2px; }
+.mod { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--color-text); font-size: var(--font-size-md); font-weight: 500; line-height: var(--line-height-snug); text-decoration: none; transition: background-color var(--duration-fast) var(--easing-standard); }
+.mod-nome { flex: 1; min-width: 0; }
+.mod .vai { width: 16px; height: 16px; color: var(--color-text-muted); transition: transform var(--duration-base) var(--easing-standard); }
+.mod:hover, .mod:focus-visible { background: var(--color-surface-raised); }
+.mod:hover .vai { transform: translateX(2px); }
+.scrim { display: none; position: fixed; inset: 0; z-index: 25; background: var(--color-scrim); animation: clarear var(--duration-base) var(--easing-enter) both; }
+body.painel-aberto .scrim { display: block; opacity: .4; }
+
+.pagina { margin-left: calc(var(--rail) + var(--menu)); }
+.topo { position: sticky; top: 0; z-index: var(--z-topbar); display: flex; align-items: center; gap: var(--space-4); min-height: var(--topo); padding: 0 var(--space-8); background: var(--color-surface); border-bottom: var(--border-width-hairline) solid var(--color-border); animation: descer 320ms var(--easing-enter) both; }
+.btn-menu, .logo-topo, .busca-btn { display: none; }
+.ctx { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.ctx > .icon { width: 18px; height: 18px; color: var(--color-text-muted); }
+.ctx-empresa { font-weight: 600; white-space: nowrap; }
+.ctx-sep { color: var(--color-border-strong); }
+.ctx-obra { position: relative; display: inline-flex; min-width: 0; }
+.ctx-obra select { appearance: none; -webkit-appearance: none; max-width: 100%; height: 32px; padding: 0 var(--space-8) 0 var(--space-3); border: var(--border-width-hairline) solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); font-size: var(--font-size-md); font-weight: 500; text-overflow: ellipsis; cursor: pointer; transition: border-color var(--duration-fast) var(--easing-standard), background-color var(--duration-fast) var(--easing-standard); }
+.ctx-obra select:hover { border-color: var(--color-text-muted); background: var(--color-surface-raised); }
+.ctx-obra .icon { position: absolute; right: var(--space-2); top: 8px; width: 16px; height: 16px; color: var(--color-text-muted); pointer-events: none; }
+.busca { position: relative; flex: 1; max-width: 440px; margin: 0 auto; }
+.busca input { width: 100%; height: 40px; padding: 0 var(--space-12) 0 40px; border: var(--border-width-hairline) solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-bg); font-size: var(--font-size-md); text-overflow: ellipsis; transition: border-color var(--duration-fast) var(--easing-standard), background-color var(--duration-fast) var(--easing-standard); }
+.busca input::placeholder { color: var(--color-text-muted); opacity: 1; }
+.busca input:hover { border-color: var(--color-text-muted); }
+.busca input:focus-visible { background: var(--color-surface); border-color: var(--color-focus); outline-offset: 0; }
+.busca > .icon { position: absolute; left: var(--space-3); top: 10px; color: var(--color-text-muted); pointer-events: none; }
+.busca kbd { position: absolute; right: var(--space-2); top: 8px; display: grid; place-items: center; min-width: 24px; height: 24px; border: var(--border-width-hairline) solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text-muted); font-family: var(--font-family-mono); font-size: var(--font-size-xs); pointer-events: none; transition: opacity var(--duration-fast) var(--easing-standard); }
+.busca:focus-within kbd { opacity: 0; }
+.topo-acoes { display: flex; align-items: center; gap: var(--space-1); }
+
+main:focus { outline: none; }
+.content { max-width: 1200px; margin: 0 auto; padding: var(--space-6) var(--space-8) var(--space-16); }
+.titulo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+h1 { font-size: var(--font-size-2xl); line-height: var(--line-height-snug); font-weight: 600; letter-spacing: var(--letter-spacing-snug); }
+.data { margin-top: 2px; color: var(--color-text-muted); }
+.demo { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2); border: var(--border-width-hairline) solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text-muted); font-size: var(--font-size-xs); font-weight: 500; white-space: nowrap; }
+.cartao { background: var(--color-surface); border: var(--border-width-hairline) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-raised); }
+
+.hoje { margin-top: var(--space-6); }
+.hoje-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-6); border-bottom: var(--border-width-hairline) solid var(--color-border); }
+.hoje-head .tile { width: 40px; height: 40px; }
+.hoje-head .tile .icon { width: 20px; height: 20px; }
+.hoje-tit { flex: 1; min-width: 0; }
+.hoje-tit h2, .sec-head h2 { font-size: var(--font-size-lg); font-weight: 600; line-height: var(--line-height-snug); }
+.hoje-tit p { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.prog { display: flex; align-items: center; gap: var(--space-3); font-size: var(--font-size-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.segs { display: inline-flex; gap: var(--space-1); }
+.segs i { width: 32px; height: 6px; border-radius: 3px; background: var(--color-surface-raised); box-shadow: inset 0 0 0 1px var(--color-border); transform-origin: left; animation: encher 320ms var(--easing-enter) both; animation-delay: calc(var(--k) * 120ms + 400ms); }
+.segs i.feita { background: var(--color-primary); box-shadow: none; }
+.etapas { padding: var(--space-2) var(--space-3) var(--space-3); }
+.etapa { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-4); padding: var(--space-3); border-radius: var(--radius-md); transition: background-color var(--duration-fast) var(--easing-standard); }
+.etapa:hover { background: var(--color-row-hover); }
+.etapa:not(:last-child)::before { content: ""; position: absolute; left: 27px; top: 52px; bottom: -8px; width: 2px; border-radius: 1px; background: var(--color-border); transform-origin: top; animation: tracar 400ms var(--easing-enter) both; animation-delay: calc(var(--i, 0) * 50ms + 360ms); }
+.num { position: relative; align-self: start; margin-top: var(--space-1); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-border-strong); color: var(--color-text-muted); font-size: var(--font-size-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.etapa.atual .num { background: var(--color-primary); box-shadow: none; color: var(--color-on-primary); }
+.etapa.atual .num::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--color-primary); opacity: 0; animation: pulso 1.4s var(--easing-enter) 1s 2; }
+.etapa-tit { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.etapa-tit b { font-size: var(--font-size-lg); font-weight: 600; line-height: var(--line-height-snug); }
+.etapa-det { margin-top: 2px; font-size: var(--font-size-md); color: var(--color-text-muted); }
+.etapa .btn { min-width: 152px; }
+
+.sec-head { display: flex; align-items: baseline; gap: var(--space-2); margin-top: var(--space-8); }
+.sec-nota { flex: 1; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.link-seta { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; font-weight: 600; text-decoration: none; }
+.link-seta .icon, .card-abrir .icon { width: 16px; height: 16px; transition: transform var(--duration-base) var(--easing-standard); }
+.link-seta:hover { text-decoration: underline; }
+.link-seta:hover .icon { transform: translateX(2px); }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-3); }
+.card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: var(--space-4); transition: transform var(--duration-base) var(--easing-standard), border-color var(--duration-base) var(--easing-standard); }
+.card:hover { transform: translateY(-2px); border-color: var(--color-border-strong); }
+.card:has(a:focus-visible) { outline: var(--border-width-strong) solid var(--color-focus); outline-offset: 2px; }
+.card-link { margin-top: var(--space-2); padding-block: 2px; color: var(--color-text); font-size: var(--font-size-lg); font-weight: 600; line-height: var(--line-height-snug); text-decoration: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+.card-link:focus-visible { outline: none; }
+.card-cid { display: flex; align-items: center; gap: var(--space-1); margin-top: 2px; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.card-cid .icon { width: 14px; height: 14px; }
+.card-av { display: flex; align-items: baseline; justify-content: space-between; align-self: stretch; margin-top: auto; padding-top: var(--space-4); font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.card-av b { font-size: var(--font-size-lg); font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.barra { display: block; align-self: stretch; height: 6px; margin-top: var(--space-2); border-radius: 3px; background: var(--color-surface-raised); overflow: hidden; }
+.barra > span { display: block; height: 100%; border-radius: 3px; background: var(--color-band); transform-origin: left; animation: encher 900ms cubic-bezier(.215, .61, .355, 1) both; animation-delay: calc(var(--i, 0) * 50ms + 300ms); }
+.card-pe { display: flex; align-items: center; justify-content: space-between; align-self: stretch; margin-top: var(--space-4); padding-top: var(--space-3); border-top: var(--border-width-hairline) solid var(--color-border); font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.card-abrir { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-primary-text); font-weight: 600; }
+.card:hover .card-abrir .icon { transform: translateX(2px); }
+
+.aviso { position: fixed; left: 50%; bottom: var(--space-6); z-index: var(--z-toast); transform: translateX(-50%); max-width: calc(100vw - 32px); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-band); color: var(--color-on-band); box-shadow: var(--shadow-overlay); visibility: hidden; }
+.aviso.ver { visibility: visible; animation: aviso-sobe var(--duration-base) var(--easing-enter) both; }
+
+@media (max-width: 1279.98px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1023.98px) {
+  .rail { display: none; }
+  .abas { position: fixed; inset: auto 0 0 0; z-index: 22; display: flex; justify-content: space-around; padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom)); background: var(--color-band); }
+  .abas .rail-item { flex: 1; max-width: 120px; min-height: 52px; }
+  .abas .rail-item[aria-current="page"]::before { left: var(--space-4); right: var(--space-4); top: -4px; bottom: auto; width: auto; height: var(--border-width-accent); border-radius: 0 0 var(--radius-xs) var(--radius-xs); }
+  .abas :focus-visible { outline-color: var(--color-on-band); outline-offset: -2px; }
+  .menu { left: 0; width: min(320px, 88vw); transform: translateX(-100%); visibility: hidden; transition: transform var(--duration-slow) var(--easing-standard), visibility 0s linear var(--duration-slow); }
+  body.menu-aberto .menu { transform: none; visibility: visible; transition: transform var(--duration-slow) var(--easing-standard); }
+  .menu-head .fechar-gaveta { display: inline-flex; }
+  .item, .mod { min-height: var(--size-target-min); }
+  .painel { left: 0; width: min(320px, 88vw); z-index: 33; }
+  .painel-topo { flex-wrap: wrap; padding: var(--space-2) var(--space-4) var(--space-3); }
+  .painel .voltar { display: inline-flex; align-items: center; gap: var(--space-1); flex: 0 0 100%; min-height: var(--size-target-min); margin-left: calc(var(--space-2) * -1); color: var(--color-primary-text); font-weight: 600; }
+  .painel .fechar-painel { display: none; }
+  body.menu-aberto .scrim { display: block; opacity: 1; }
+  .pagina { margin-left: 0; }
+    .topo { top: -44px; flex-wrap: wrap; gap: 0 var(--space-2); padding: 0 var(--space-4); }
+  .ctx { order: -1; flex: 0 0 calc(100% + var(--space-8)); height: 44px; margin: 0 calc(var(--space-4) * -1); padding: 0 var(--space-4); background: var(--color-bg); border-bottom: var(--border-width-hairline) solid var(--color-border); }
+  .topo > :not(.ctx) { margin-block: var(--space-2); }
+  .btn-menu, .logo-topo { display: inline-flex; }
+  .busca { margin-inline: var(--space-2); max-width: none; }
+  .topo-acoes { margin-left: auto; }
+  .content { padding: var(--space-6) var(--space-6) 104px; }
+  .aviso { bottom: 76px; }
+}
+@media (max-width: 767.98px) {
+  .busca { display: none; }
+  .busca-btn { display: grid; }
+  .content { padding: var(--space-4) var(--space-4) 104px; }
+  h1 { font-size: var(--font-size-xl); }
+  .hoje { margin-top: var(--space-4); }
+  .hoje-head { flex-wrap: wrap; padding: var(--space-4); }
+  .prog { flex: 0 0 100%; justify-content: space-between; }
+  .segs { flex: 1; }
+  .segs i { flex: 1; width: auto; }
+  .etapas { padding: var(--space-1) var(--space-1) var(--space-2); }
+  .etapa { grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--space-3); row-gap: var(--space-3); }
+  .etapa .btn { grid-column: 2; justify-self: start; min-height: var(--size-target-min); }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .sec-head { margin-top: var(--space-6); }
+  .link-seta { min-height: var(--size-target-min); }
+  .ic-btn { width: 44px; height: 44px; }
+  .topo-acoes { gap: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<!-- Ícones: Lucide (lucide.dev), licença ISC. Copyright (c) 2026 Lucide Icons and Contributors. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="iw-mark" viewBox="0 0 900 454">
+    <path fill="currentColor" fill-rule="evenodd" d="M173.3 0L188 -0.5L203 -0.1L226 2.7L245 6.7L263 11.8L277 16.7L296 24.6L316 34.5L334 44.9L354 58L367.8 68L384 80.8L402.4 97L420 114L449 145.6L450.7 145L470 123.4L496 97.5L515 80.8L534 65.9L554 51.9L577 37.8L601 25.5L622 16.7L646 8.8L667 3.8L679 1.8L696 -0.1L715 -0.5L735 0.9L756 4.7L776 10.8L794 18.6L811.9 29L827.7 41L843.1 56L856.2 72L867.2 89L877.3 109L885.3 130L891.2 151L896.2 178L898.6 202L899.4 232L898.2 257L896.2 275L894.3 287L889.1 310L881.4 334L872 355L865.4 367L857 379.8L848 391.5L839 401.4L828.8 411L818.9 419L807 427.1L796 433.4L786 438.2L770 444.3L756 448.3L741 451.3L725 453.1L716 453.5L700 453.3L686 452.1L672 450.2L658 447.3L646 444.2L630 439.2L612 432.3L594 424.1L581 417.3L565 408.1L551 399.1L534 387.1L506 364.5L479 339L461 319.8L451 308.4L450 307.4L449 307.4L429.6 329L409.9 349L387.7 369L365 387.1L345 401.1L322 415.1L298 427.4L277 436.3L253 444.2L232 449.2L220 451.3L203 453.1L184 453.5L165 452.2L143 448.3L123 442.2L105 434.4L92 427.2L76.1 416L64 405.4L53 393.9L42.8 381L33 366L24.9 351L17.6 334L11.8 317L6.9 298L2.8 275L0.9 258L-0.3 239L-0.3 214L0.9 195L3.7 172L6.9 155L11.8 136L17.6 119L24 104L31.8 89L40.7 75L51 61.5L61 50.5L72.4 40L86 29.7L99 21.7L113 14.8L129 8.7L143 4.7L158 1.8ZM185.5 96L199 96.4L210 97.8L220 99.8L234 103.8L245 107.7L257 112.8L271 119.8L285 127.9L300 137.8L313.7 148L338 168.8L352 182.3L366 197.3L381.1 215L389.6 226L389 228L373 247.7L359.3 263L344.6 278L330.6 291L318.7 301L307 310.1L291 321.2L278 329.3L265 336.3L250 343.3L237 348.3L224 352.2L211 355.1L200 356.5L189 357.1L178 356.6L169 355.3L160 353L150 349.1L142 344.6L134.4 339L128 333L122 325.9L116 316.9L110.8 307L106.8 297L103.9 288L100.8 276L98.7 264L96.9 248L96.2 235L96.2 218L96.9 205L98.7 189L100.8 177L104.7 162L108.7 151L112.8 142L118.6 132L125 123.4L132.1 116L140 109.7L148 104.9L155 101.8L164 98.8L174 96.9ZM707.2 96L720 96.4L730 97.7L738 99.7L747 103L756 107.7L764 113.5L771 120L777 127.1L783 136.1L788.2 146L792.3 156L796.3 169L799.2 182L801.2 195L802.4 209L803 226L802.4 244L801.2 258L799.2 271L796.3 284L792.3 297L788.2 307L784.1 315L779.1 323L773 330.8L765.8 338L758 344L751 348.1L741 352.4L731 355.1L722 356.5L711 357.1L699 356.5L689 355.2L675 352.2L662 348.3L649 343.3L634 336.3L621 329.3L608 321.2L597.3 314L583 303.2L569 291.5L555 278.6L532 254.6L517.9 238L509.4 227L510 225L526 205.3L539.7 190L554.4 175L568.4 162L580.3 152L592 142.9L607 132.4L621 123.7L634 116.7L649 109.7L659 105.8L672 101.7L684 98.7L696 96.8Z"/>
+    <path style="fill: var(--logo-red)" d="M117.3 13L120 12.1L122.1 13L124.7 17L132.7 33L147.2 67L156.2 93L157.7 99L157.6 100L156.7 101L144.3 107L133.2 115L125 123.4L116.7 135L110.9 146L104.8 162L100.6 178L97.4 199L96.4 212L96.1 226L96.5 241L97.4 254L100.8 276L103.9 288L107.9 300L111.8 309L116.7 318L122 325.8L127.1 332L133.2 338L139 342.6L148 348.1L157 352.1L157.9 353L158 354L152.2 373L140.2 404L135.3 415L123.3 439L122 440.8L121 441.2L111 437.3L97 430.1L83 421.2L71.2 412L60.5 402L50.6 391L40.7 378L31.8 364L24 349L17.6 334L11.8 317L7.8 302L4.7 287L1.9 268L0 245L-0.4 230L-0.2 213L1.4 190L3.8 171L6.7 156L10.7 140L15.8 124L21.7 109L29.6 93L38 79L47 66.4L57.7 54L68 43.9L80 34L92 25.8L105 18.6Z"/>
+    <path style="fill: var(--logo-green)" d="M173.4 0L191 -0.5L207 0.3L226 2.7L245 6.7L263 11.8L280 17.9L298 25.5L316 34.5L334 44.9L348 53.9L365 65.9L383 80L395.8 91L412.9 107L429 123.4L449 145.3L451 144.6L470 123.4L489.1 104L506 88.5L527.3 71L545 58L570 41.9L592 29.9L610 21.6L633 12.8L653 6.9L673 2.7L695 0L717 -0.4L734 0.8L752 3.8L767 7.7L781 12.7L796 19.6L810 27.8L822.8 37L834.3 47L845 58.1L855 70.4L864.2 84L872.5 99L879.4 114L885.2 130L890.2 147L894.3 166L897.2 186L899 209.3L899.2 225L898 226.2L896 226.5L807 226.5L804 226.1L802.9 224L802.3 207L800.8 192L796.3 169L792.2 156L788.2 146L783.5 137L778 128.5L772 121.1L765 114.3L757 108.4L749 103.9L739 100L730 97.7L720 96.4L710 95.9L699 96.5L688 98L675 100.8L662 104.8L649 109.7L636 115.7L621 123.7L611 129.8L599 137.8L585.3 148L561 168.8L538.8 191L525 206.4L510 224.9L508 226.3L391 226.3L389 224.9L373.6 206L359.3 190L345 175.4L331.7 163L315 149L301 138.6L285 127.9L271 119.8L257 112.8L240 105.8L224 100.8L211 98L199 96.4L187 96L174 96.9L160 99.8L158.5 99L151.2 77L143.2 56L136.7 41L123.7 15L122.8 12L123.3 11L126 9.7L143 4.7L158 1.8Z"/>
+  </symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+  <symbol id="i-badge-check" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" /> <path d="m16 9-5.5 5.5L8 12" /></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
+  <symbol id="i-briefcase-business" viewBox="0 0 24 24"><path d="M12 12h.01" /> <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /> <path d="M22 13a18.15 18.15 0 0 1-20 0" /> <rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+  <symbol id="i-building-2" viewBox="0 0 24 24"><path d="M10 12h4" /> <path d="M10 8h4" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /> <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></symbol>
+  <symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></symbol>
+  <symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol>
+  <symbol id="i-chart-gantt" viewBox="0 0 24 24"><path d="M10 6h8" /> <path d="M12 16h6" /> <path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M8 11h7" /></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+  <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol>
+  <symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" /></symbol>
+  <symbol id="i-circle-user-round" viewBox="0 0 24 24"><path d="M17.925 20.056a6 6 0 0 0-11.851.001" /> <circle cx="12" cy="11" r="4" /> <circle cx="12" cy="12" r="10" /></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol>
+  <symbol id="i-drafting-compass" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44" /> <path d="M19.136 12a10 10 0 0 1-14.271 0" /> <path d="m21 21-2.16-3.84" /> <path d="m3 21 8.02-14.26" /> <circle cx="12" cy="5" r="2" /></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol>
+  <symbol id="i-handshake" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3" /> <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /> <path d="m21 3 1 11h-2" /> <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /> <path d="M3 4h8" /></symbol>
+  <symbol id="i-hard-hat" viewBox="0 0 24 24"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5" /> <path d="M14 6a6 6 0 0 1 6 6v3" /> <path d="M4 15v-3a6 6 0 0 1 6-6" /> <rect x="2" y="15" width="20" height="4" rx="1" /></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+  <symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+  <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M10 18v-7" /> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" /></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20" /> <path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13" /></symbol>
+  <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" /></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol>
+  <symbol id="i-monitor-cog" viewBox="0 0 24 24"><path d="M12 17v4" /> <path d="m14.305 7.53.923-.382" /> <path d="m15.228 4.852-.923-.383" /> <path d="m16.852 3.228-.383-.924" /> <path d="m16.852 8.772-.383.923" /> <path d="m19.148 3.228.383-.924" /> <path d="m19.53 9.696-.382-.924" /> <path d="m20.772 4.852.924-.383" /> <path d="m20.772 7.148.924.383" /> <path d="M22 13v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" /> <path d="M8 21h8" /> <circle cx="18" cy="6" r="3" /></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1" /> <rect x="2" y="16" width="6" height="6" rx="1" /> <rect x="9" y="2" width="6" height="6" rx="1" /> <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /> <path d="M12 12V8" /></symbol>
+  <symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" /></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5" /> <path d="M15 8V2" /> <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" /> <path d="M9 8V2" /></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /> <path d="m14.5 12.5 2-2" /> <path d="m11.5 9.5 2-2" /> <path d="m8.5 6.5 2-2" /> <path d="m17.5 15.5 2-2" /></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18" /> <path d="m19 8 3 8a5 5 0 0 1-6 0zV7" /> <path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" /> <path d="m5 8 3 8a5 5 0 0 1-6 0zV7" /> <path d="M7 21h10" /></symbol>
+  <symbol id="i-scan-search" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <circle cx="12" cy="12" r="3" /> <path d="m16 16-1.9-1.9" /></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
+  <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol>
+  <symbol id="i-siren" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 1 1 10 0v6" /> <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" /> <path d="M21 12h1" /> <path d="M18.5 4.5 18 5" /> <path d="M2 12h1" /> <path d="M12 2v1" /> <path d="m4.929 4.929.707.707" /> <path d="M12 12v6" /></symbol>
+  <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol>
+  <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /> <path d="M15 18H9" /> <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /> <circle cx="17" cy="18" r="2" /> <circle cx="7" cy="18" r="2" /></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+</svg>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<nav class="rail" aria-label="Entradas">
+  <a class="rail-item" style="--i:0" href="./" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-briefcase-business"/></svg>Empresa</a>
+  <a class="rail-item" style="--i:1" href="#" data-fora title="Início da obra"><svg class="icon" aria-hidden="true"><use href="#i-hard-hat"/></svg>Obra</a>
+  <a class="rail-item" style="--i:2" href="#" data-fora title="Área do trabalhador"><svg class="icon" aria-hidden="true"><use href="#i-smartphone"/></svg>Campo</a>
+  <a class="rail-item" style="--i:3" href="#" data-fora title="Visão do grupo"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg>Grupo</a>
+</nav>
+
+<aside class="menu" id="menu" aria-label="Menu da empresa">
+  <div class="menu-head">
+    <a class="logo" href="./" aria-label="Infinite World, início">
+      <svg class="logo-mark" aria-hidden="true" focusable="false"><use href="#iw-mark"/></svg>
+      <span class="logo-word" lang="en" aria-hidden="true"><b>INFINITE</b> <span>WORLD</span></span>
+    </a>
+    <button class="btn btn-line fechar-gaveta" type="button" data-fechar><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Fechar</button>
+  </div>
+  <nav class="menu-nav" aria-label="Setores">
+    <ul>
+      <li style="--i:0"><a class="item" href="./" aria-current="page"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-house"/></svg></span><span class="item-nome">Início</span></a></li>
+    </ul>
+    <p class="rotulo" id="r-setores">Setores</p>
+    <ul aria-labelledby="r-setores">
+<li style="--i:1"><button class="item" type="button" aria-expanded="false" aria-controls="p-plan" data-painel="p-plan"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-chart-gantt"/></svg></span><span class="item-nome">Planejamento e controle</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+<li style="--i:2"><button class="item" type="button" aria-expanded="false" aria-controls="p-obra" data-painel="p-obra"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-building-2"/></svg></span><span class="item-nome">Obra e engenharia</span><span class="cont"><span class="sr-only">, </span>6<span class="sr-only"> ocorrências abertas</span></span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+<li style="--i:3"><button class="item" type="button" aria-expanded="false" aria-controls="p-qsms" data-painel="p-qsms"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg></span><span class="item-nome">QSMS</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+<li style="--i:4"><button class="item" type="button" aria-expanded="false" aria-controls="p-sup" data-painel="p-sup"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg></span><span class="item-nome">Suprimentos</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+<li style="--i:5"><button class="item" type="button" aria-expanded="false" aria-controls="p-rh" data-painel="p-rh"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><span class="item-nome">RH e terceiros</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+<li style="--i:6"><button class="item" type="button" aria-expanded="false" aria-controls="p-fin" data-painel="p-fin"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg></span><span class="item-nome">Financeiro</span><span class="cont"><span class="sr-only">, </span>7<span class="sr-only"> contas em conferência</span></span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+<li style="--i:7"><button class="item" type="button" aria-expanded="false" aria-controls="p-jur" data-painel="p-jur"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg></span><span class="item-nome">Jurídico</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+<li style="--i:8"><button class="item" type="button" aria-expanded="false" aria-controls="p-gov" data-painel="p-gov"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-landmark"/></svg></span><span class="item-nome">Governança</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+    </ul>
+  </nav>
+  <ul class="menu-baixo">
+<li style="--i:9"><button class="item" type="button" aria-expanded="false" aria-controls="p-adm" data-painel="p-adm"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></span><span class="item-nome">Administração</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></li>
+  </ul>
+</aside>
+
+<section class="painel" id="p-plan" aria-labelledby="pt-plan" hidden><div class="painel-topo"><button class="voltar" type="button" data-fechar-painel><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Voltar</button><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-chart-gantt"/></svg></span><h2 class="painel-titulo" id="pt-plan">Planejamento e controle</h2><button class="ic-btn fechar-painel" type="button" data-fechar-painel aria-label="Fechar Planejamento e controle"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div><p class="rotulo" id="pr-plan">Módulos</p><ul aria-labelledby="pr-plan"><li style="--i:0"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-calculator"/></svg></span><span class="mod-nome">Orçamento da obra</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:1"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-chart-gantt"/></svg></span><span class="mod-nome">Planejamento</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:2"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-ruler"/></svg></span><span class="mod-nome">Medição</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:3"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-chart-column"/></svg></span><span class="mod-nome">Custo e controladoria</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:4"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg></span><span class="mod-nome">Produtividade</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li></ul></section>
+<section class="painel" id="p-obra" aria-labelledby="pt-obra" hidden><div class="painel-topo"><button class="voltar" type="button" data-fechar-painel><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Voltar</button><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-building-2"/></svg></span><h2 class="painel-titulo" id="pt-obra">Obra e engenharia</h2><button class="ic-btn fechar-painel" type="button" data-fechar-painel aria-label="Fechar Obra e engenharia"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div><p class="rotulo" id="pr-obra">Módulos</p><ul aria-labelledby="pr-obra"><li style="--i:0"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-building-2"/></svg></span><span class="mod-nome">Obras e unidades</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:1"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-drafting-compass"/></svg></span><span class="mod-nome">Projetos e engenharia</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:2"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-notebook-pen"/></svg></span><span class="mod-nome">Diário de obra</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:3"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg></span><span class="mod-nome">Ocorrências</span><span class="cont"><span class="sr-only">, </span>6<span class="sr-only"> ocorrências abertas</span></span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:4"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></span><span class="mod-nome">Equipamentos e frota</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:5"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-key-round"/></svg></span><span class="mod-nome">Entrega e pós-obra</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li></ul></section>
+<section class="painel" id="p-qsms" aria-labelledby="pt-qsms" hidden><div class="painel-topo"><button class="voltar" type="button" data-fechar-painel><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Voltar</button><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg></span><h2 class="painel-titulo" id="pt-qsms">QSMS</h2><button class="ic-btn fechar-painel" type="button" data-fechar-painel aria-label="Fechar QSMS"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div><p class="rotulo" id="pr-qsms">Módulos</p><ul aria-labelledby="pr-qsms"><li style="--i:0"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-badge-check"/></svg></span><span class="mod-nome">Qualidade</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:1"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-hard-hat"/></svg></span><span class="mod-nome">Segurança do trabalho (SST)</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:2"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg></span><span class="mod-nome">Meio ambiente e licenças</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:3"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-siren"/></svg></span><span class="mod-nome">SOS e emergência</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li></ul></section>
+<section class="painel" id="p-sup" aria-labelledby="pt-sup" hidden><div class="painel-topo"><button class="voltar" type="button" data-fechar-painel><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Voltar</button><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg></span><h2 class="painel-titulo" id="pt-sup">Suprimentos</h2><button class="ic-btn fechar-painel" type="button" data-fechar-painel aria-label="Fechar Suprimentos"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div><p class="rotulo" id="pr-sup">Módulos</p><ul aria-labelledby="pr-sup"><li style="--i:0"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg></span><span class="mod-nome">Suprimentos e almoxarifado</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li></ul></section>
+<section class="painel" id="p-rh" aria-labelledby="pt-rh" hidden><div class="painel-topo"><button class="voltar" type="button" data-fechar-painel><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Voltar</button><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><h2 class="painel-titulo" id="pt-rh">RH e terceiros</h2><button class="ic-btn fechar-painel" type="button" data-fechar-painel aria-label="Fechar RH e terceiros"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div><p class="rotulo" id="pr-rh">Módulos</p><ul aria-labelledby="pr-rh"><li style="--i:0"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><span class="mod-nome">Pessoas e RH</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:1"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="mod-nome">Ponto de campo e do escritório</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:2"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-handshake"/></svg></span><span class="mod-nome">Terceiros e subempreiteiros</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li></ul></section>
+<section class="painel" id="p-fin" aria-labelledby="pt-fin" hidden><div class="painel-topo"><button class="voltar" type="button" data-fechar-painel><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Voltar</button><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg></span><h2 class="painel-titulo" id="pt-fin">Financeiro</h2><button class="ic-btn fechar-painel" type="button" data-fechar-painel aria-label="Fechar Financeiro"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div><p class="rotulo" id="pr-fin">Módulos</p><ul aria-labelledby="pr-fin"><li style="--i:0"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg></span><span class="mod-nome">Financeiro</span><span class="cont"><span class="sr-only">, </span>7<span class="sr-only"> contas em conferência</span></span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li></ul></section>
+<section class="painel" id="p-jur" aria-labelledby="pt-jur" hidden><div class="painel-topo"><button class="voltar" type="button" data-fechar-painel><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Voltar</button><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg></span><h2 class="painel-titulo" id="pt-jur">Jurídico</h2><button class="ic-btn fechar-painel" type="button" data-fechar-painel aria-label="Fechar Jurídico"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div><p class="rotulo" id="pr-jur">Módulos</p><ul aria-labelledby="pr-jur"><li style="--i:0"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg></span><span class="mod-nome">Jurídico</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li></ul></section>
+<section class="painel" id="p-gov" aria-labelledby="pt-gov" hidden><div class="painel-topo"><button class="voltar" type="button" data-fechar-painel><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Voltar</button><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-landmark"/></svg></span><h2 class="painel-titulo" id="pt-gov">Governança</h2><button class="ic-btn fechar-painel" type="button" data-fechar-painel aria-label="Fechar Governança"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div><p class="rotulo" id="pr-gov">Módulos</p><ul aria-labelledby="pr-gov"><li style="--i:0"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-file-text"/></svg></span><span class="mod-nome">Secretariado</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:1"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-scan-search"/></svg></span><span class="mod-nome">Auditoria</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:2"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg></span><span class="mod-nome">Visão do grupo</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li></ul></section>
+<section class="painel" id="p-adm" aria-labelledby="pt-adm" hidden><div class="painel-topo"><button class="voltar" type="button" data-fechar-painel><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Voltar</button><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></span><h2 class="painel-titulo" id="pt-adm">Administração</h2><button class="ic-btn fechar-painel" type="button" data-fechar-painel aria-label="Fechar Administração"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div><p class="rotulo" id="pr-adm">Módulos</p><ul aria-labelledby="pr-adm"><li style="--i:0"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></span><span class="mod-nome">Fundação: usuários, aprovações e parâmetros</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:1"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg></span><span class="mod-nome">Integrações com SAP e outros ERP</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:2"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg></span><span class="mod-nome">Comunicação</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:3"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span><span class="mod-nome">Privacidade</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li><li style="--i:4"><a class="mod" href="#" data-fora><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-monitor-cog"/></svg></span><span class="mod-nome">TI e acessos</span><svg class="icon vai" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li></ul></section>
+
+<div class="scrim" data-scrim></div>
+
+<div class="pagina">
+<header class="topo">
+  <button class="btn btn-line btn-menu" type="button" aria-expanded="false" aria-controls="menu" data-menu><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>Menu</button>
+  <a class="logo logo-topo" href="./" aria-label="Infinite World, início"><svg class="logo-mark" aria-hidden="true" focusable="false"><use href="#iw-mark"/></svg></a>
+  <div class="ctx">
+    <svg class="icon" aria-hidden="true"><use href="#i-building-2"/></svg>
+    <span class="ctx-empresa">Construtora Horizonte</span>
+    <span class="ctx-sep" aria-hidden="true">/</span>
+    <span class="ctx-obra"><label class="sr-only" for="obra">Obra</label>
+      <select id="obra">
+        <option>Todas as obras</option>
+        <option>Parque das Oliveiras</option>
+        <option>Centro Logístico Anhanguera</option>
+        <option>Residencial Águas Claras</option>
+        <option>Torre Mar do Norte</option>
+      </select><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+  </div>
+  <form class="busca" role="search" data-busca>
+    <label class="sr-only" for="busca">Buscar</label>
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="busca" type="search" placeholder="Buscar obra, módulo ou documento" autocomplete="off">
+    <kbd aria-hidden="true">/</kbd>
+  </form>
+  <div class="topo-acoes">
+    <button class="ic-btn busca-btn" type="button" data-fora aria-label="Buscar"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+    <a class="ic-btn" href="#" data-fora aria-label="Avisos" title="Avisos"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></a>
+    <a class="ic-btn" href="#" data-fora aria-label="Ajuda" title="Ajuda"><svg class="icon" aria-hidden="true"><use href="#i-circle-help"/></svg></a>
+    <a class="ic-btn" href="#" data-fora aria-label="Minha conta" title="Minha conta"><svg class="icon" aria-hidden="true"><use href="#i-circle-user-round"/></svg></a>
+  </div>
+</header>
+
+<main id="conteudo" tabindex="-1">
+<div class="content">
+  <div class="titulo anima" style="--i:0">
+    <div>
+      <h1>Boa tarde, Construtora Horizonte</h1>
+      <p class="data">quinta-feira, 3 de dezembro de 2026</p>
+    </div>
+    <span class="demo">dados fictícios</span>
+  </div>
+
+  <section class="cartao hoje anima" style="--i:1" aria-labelledby="t-hoje">
+    <div class="hoje-head">
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg></span>
+      <div class="hoje-tit">
+        <h2 id="t-hoje">Para hoje</h2>
+        <p>Siga nesta ordem: o mais urgente vem primeiro.</p>
+      </div>
+      <p class="prog"><span class="segs" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i></span><span>0 de 3 feitas</span></p>
+    </div>
+    <ol class="etapas">
+      <li class="etapa atual anima" style="--i:2">
+        <span class="num" aria-hidden="true">1</span>
+        <div class="etapa-txt">
+          <p class="etapa-tit"><span class="sr-only">Etapa 1, agora: </span><b>Decidir 3 pendências</b><span class="sit s-risco"><svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg>Prazo estourado</span></p>
+          <p class="etapa-det">R$&nbsp;56.780,00 em fila. A NF-000412 já passou do prazo.</p>
+        </div>
+        <a class="btn btn-main" href="#" data-fora>Decidir</a>
+      </li>
+      <li class="etapa anima" style="--i:3">
+        <span class="num" aria-hidden="true">2</span>
+        <div class="etapa-txt">
+          <p class="etapa-tit"><span class="sr-only">Etapa 2: </span><b>Ver a obra em risco</b><span class="sit s-risco"><svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg>Risco</span></p>
+          <p class="etapa-det">Parque das Oliveiras: relatório de fundação vencido em 01 dez.</p>
+        </div>
+        <a class="btn btn-line" href="#" data-fora>Abrir a obra</a>
+      </li>
+      <li class="etapa anima" style="--i:4">
+        <span class="num" aria-hidden="true">3</span>
+        <div class="etapa-txt">
+          <p class="etapa-tit"><span class="sr-only">Etapa 3: </span><b>Conferir 7 contas antes de pagar</b><span class="sit s-aten"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"/></svg>Atenção</span></p>
+          <p class="etapa-det">4 delas esperam há mais de 48&nbsp;h.</p>
+        </div>
+        <a class="btn btn-line" href="#" data-fora>Conferir contas</a>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="t-obras">
+    <div class="sec-head anima" style="--i:5">
+      <h2 id="t-obras">Minhas obras</h2><span class="sec-nota">4 ativas</span>
+      <a class="link-seta" href="#" data-fora>Ver todas<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    </div>
+    <ul class="cards">
+      <li class="cartao card risco anima" style="--i:6">
+        <span class="sit s-risco"><svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg>Risco</span>
+        <a class="card-link" href="#" data-fora>Parque das Oliveiras</a>
+        <span class="card-cid"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Brasília, DF</span>
+        <p class="card-av">Avanço previsto<b data-conta="41">41%</b></p>
+        <span class="barra" aria-hidden="true"><span style="width: 41%"></span></span>
+        <p class="card-pe">3 ocorrências<span class="card-abrir" aria-hidden="true">Abrir<svg class="icon"><use href="#i-arrow-right"/></svg></span></p>
+      </li>
+      <li class="cartao card aten anima" style="--i:7">
+        <span class="sit s-aten"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"/></svg>Atenção</span>
+        <a class="card-link" href="#" data-fora>Centro Logístico Anhanguera</a>
+        <span class="card-cid"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Jundiaí, SP</span>
+        <p class="card-av">Avanço previsto<b data-conta="54">54%</b></p>
+        <span class="barra" aria-hidden="true"><span style="width: 54%"></span></span>
+        <p class="card-pe">2 ocorrências<span class="card-abrir" aria-hidden="true">Abrir<svg class="icon"><use href="#i-arrow-right"/></svg></span></p>
+      </li>
+      <li class="cartao card anima" style="--i:8">
+        <span class="sit"><svg class="icon" aria-hidden="true"><use href="#i-circle-check"/></svg>Em dia</span>
+        <a class="card-link" href="#" data-fora>Residencial Águas Claras</a>
+        <span class="card-cid"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>São Paulo, SP</span>
+        <p class="card-av">Avanço previsto<b data-conta="68">68%</b></p>
+        <span class="barra" aria-hidden="true"><span style="width: 68%"></span></span>
+        <p class="card-pe">1 ocorrência<span class="card-abrir" aria-hidden="true">Abrir<svg class="icon"><use href="#i-arrow-right"/></svg></span></p>
+      </li>
+      <li class="cartao card anima" style="--i:9">
+        <span class="sit"><svg class="icon" aria-hidden="true"><use href="#i-circle-check"/></svg>Em dia</span>
+        <a class="card-link" href="#" data-fora>Torre Mar do Norte</a>
+        <span class="card-cid"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>Dubai, EAU</span>
+        <p class="card-av">Avanço previsto<b data-conta="76">76%</b></p>
+        <span class="barra" aria-hidden="true"><span style="width: 76%"></span></span>
+        <p class="card-pe">Sem ocorrências<span class="card-abrir" aria-hidden="true">Abrir<svg class="icon"><use href="#i-arrow-right"/></svg></span></p>
+      </li>
+    </ul>
+  </section>
+</div>
+</main>
+</div>
+
+<nav class="abas" aria-label="Entradas">
+  <a class="rail-item" style="--i:0" href="./" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-briefcase-business"/></svg>Empresa</a>
+  <a class="rail-item" style="--i:1" href="#" data-fora title="Início da obra"><svg class="icon" aria-hidden="true"><use href="#i-hard-hat"/></svg>Obra</a>
+  <a class="rail-item" style="--i:2" href="#" data-fora title="Área do trabalhador"><svg class="icon" aria-hidden="true"><use href="#i-smartphone"/></svg>Campo</a>
+  <a class="rail-item" style="--i:3" href="#" data-fora title="Visão do grupo"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg>Grupo</a>
+</nav>
+
+<p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+
+<script>
+(function () {
+  var gaveta = matchMedia('(max-width: 1023.98px)');
+  var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var btnMenu = document.querySelector('[data-menu]'), menu = document.getElementById('menu');
+  var busca = document.getElementById('busca');
+  var aberto = null; // botão do setor cujo painel está aberto
+
+  function fecharPainel(devolverFoco) {
+    if (!aberto) return;
+    document.getElementById(aberto.getAttribute('aria-controls')).hidden = true;
+    aberto.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('painel-aberto');
+    if (devolverFoco) aberto.focus();
+    aberto = null;
+  }
+  function abrirPainel(btn) {
+    fecharPainel(false);
+    var p = document.getElementById(btn.getAttribute('aria-controls'));
+    p.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('painel-aberto');
+    aberto = btn;
+    p.querySelector(gaveta.matches ? '.voltar' : '.mod').focus();
+  }
+  function gavetaAbrir(sim) {
+    document.body.classList.toggle('menu-aberto', sim);
+    btnMenu.setAttribute('aria-expanded', String(sim));
+    if (sim) menu.querySelector('[data-fechar]').focus();
+    else { fecharPainel(false); btnMenu.focus(); }
+  }
+
+  document.querySelectorAll('[data-painel]').forEach(function (b) {
+    b.addEventListener('click', function () { aberto === b ? fecharPainel(true) : abrirPainel(b); });
+  });
+  document.querySelectorAll('[data-fechar-painel]').forEach(function (b) { b.addEventListener('click', function () { fecharPainel(true); }); });
+  document.addEventListener('click', function (ev) {
+    if (aberto && !ev.target.closest('.painel, .menu')) fecharPainel(false);
+  });
+  btnMenu.addEventListener('click', function () { gavetaAbrir(btnMenu.getAttribute('aria-expanded') !== 'true'); });
+  document.querySelector('[data-fechar]').addEventListener('click', function () { gavetaAbrir(false); });
+  document.querySelector('[data-scrim]').addEventListener('click', function () { gaveta.matches ? gavetaAbrir(false) : fecharPainel(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && busca.offsetParent) { e.preventDefault(); busca.focus(); }
+    if (e.key !== 'Escape') return;
+    if (aberto) fecharPainel(true);
+    else if (document.body.classList.contains('menu-aberto')) gavetaAbrir(false);
+  });
+  gaveta.addEventListener('change', function () { fecharPainel(false); document.body.classList.remove('menu-aberto'); btnMenu.setAttribute('aria-expanded', 'false'); });
+
+  // Percentuais sobem de 0 até o valor, junto com a barra. O HTML já traz o valor final (sem JS ou com "reduzir movimento", fica parado).
+  if (!calmo) document.querySelectorAll('[data-conta]').forEach(function (el) {
+    var fim = +el.dataset.conta, dur = 900, t0 = 0; // mesma duração e mesma curva da barra do cartão
+    function passo(t) {
+      var x = Math.min((t - t0) / dur, 1), suave = 1 - Math.pow(1 - x, 3);
+      el.textContent = Math.round(fim * suave) + '%';
+      if (x < 1) requestAnimationFrame(passo);
+    }
+    el.textContent = '0%';
+    // o número começa no mesmo quadro em que a barra começa a encher
+    el.closest('.card').querySelector('.barra > span').addEventListener('animationstart', function () { t0 = performance.now(); requestAnimationFrame(passo); });
+    setTimeout(function () { if (!t0) el.textContent = fim + '%'; }, 3000); // se a animação da barra não rodar, o valor final aparece
+  });
+
+  // A prova mostra só a casca e o início; o resto avisa em vez de abrir tela antiga.
+  var aviso = document.getElementById('aviso'), t;
+  function avisar(ev) {
+    if (ev && (ev.type === 'click' || ev.type === 'submit')) ev.preventDefault();
+    aviso.classList.remove('ver'); void aviso.offsetWidth; // reinicia a animação do aviso
+    aviso.textContent = 'Esta tela fica para depois: a prova mostra só o menu e o início.';
+    aviso.classList.add('ver');
+    clearTimeout(t);
+    t = setTimeout(function () { aviso.classList.remove('ver'); aviso.textContent = ''; }, 4000);
+  }
+  document.querySelectorAll('[data-fora]').forEach(function (a) { a.addEventListener('click', avisar); });
+  document.getElementById('obra').addEventListener('change', avisar);
+  document.querySelector('[data-busca]').addEventListener('submit', avisar);
+})();
+</script>
+</body>
+</html>
